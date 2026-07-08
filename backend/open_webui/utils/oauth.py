@@ -1755,6 +1755,13 @@ class OAuthManager:
                             user_data[key] = value
             if provider == 'feishu' and isinstance(user_data, dict) and 'data' in user_data:
                 user_data = user_data['data']
+            if provider == 'yru_passport' and isinstance(user_data, dict):
+                # YRU Passport wraps the profile in a "data" envelope and uses
+                # "avatar" instead of the standard "picture" claim
+                if isinstance(user_data.get('data'), dict):
+                    user_data = user_data['data']
+                if not user_data.get('picture') and user_data.get('avatar'):
+                    user_data['picture'] = user_data['avatar']
             if not user_data:
                 log.warning(f'OAuth callback failed, user data is missing: {token}')
                 raise HTTPException(400, detail=ERROR_MESSAGES.INVALID_CRED)

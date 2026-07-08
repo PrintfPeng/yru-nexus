@@ -1,0 +1,26 @@
+services:
+  open-webui-4000:
+    image: yru-nexus:0.10.2
+    container_name: open-webui-4000
+    restart: always
+    ports:
+      - "4000:8080"
+    volumes:
+      - yru-nexus-4000-data:/app/backend/data
+    environment:
+      - OPENAI_API_BASE_URL=http://10.20.41.108:8005/v1
+      - OPENAI_API_KEY=dummy
+      - WEBUI_URL=http://10.20.41.108:4000
+      - ENABLE_SIGNUP=true
+      - DEFAULT_USER_ROLE=user
+      - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY-}
+      # YRU Passport SSO — ปุ่ม login จะแสดงเมื่อกรอกสองค่านี้ใน .env ข้างไฟล์นี้
+      - YRU_PASSPORT_CLIENT_ID=${YRU_PASSPORT_CLIENT_ID-}
+      - YRU_PASSPORT_CLIENT_SECRET=${YRU_PASSPORT_CLIENT_SECRET-}
+      - YRU_PASSPORT_REDIRECT_URI=${YRU_PASSPORT_REDIRECT_URI-}
+      - ENABLE_OAUTH_SIGNUP=true
+      - OAUTH_MERGE_ACCOUNTS_BY_EMAIL=true
+
+volumes:
+  yru-nexus-4000-data:
+    name: yru-nexus-4000-data

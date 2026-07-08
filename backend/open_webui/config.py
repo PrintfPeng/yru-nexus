@@ -1620,7 +1620,7 @@ ENABLE_PASSWORD_CHANGE_FORM = os.getenv('ENABLE_PASSWORD_CHANGE_FORM', 'True').l
 
 ENABLE_PASSWORD_AUTH = os.getenv('ENABLE_PASSWORD_AUTH', 'True').lower() == 'true'
 
-DEFAULT_LOCALE = os.getenv('DEFAULT_LOCALE', '')
+DEFAULT_LOCALE = os.getenv('DEFAULT_LOCALE', 'th-TH')
 
 DEFAULT_MODELS = os.getenv('DEFAULT_MODELS', None)
 
@@ -2497,6 +2497,16 @@ FEISHU_OAUTH_SCOPE = os.getenv('FEISHU_OAUTH_SCOPE', 'contact:user.base:readonly
 
 FEISHU_REDIRECT_URI = os.getenv('FEISHU_REDIRECT_URI', '')
 
+YRU_PASSPORT_CLIENT_ID = os.getenv('YRU_PASSPORT_CLIENT_ID', '')
+
+YRU_PASSPORT_CLIENT_SECRET = os.getenv('YRU_PASSPORT_CLIENT_SECRET', '')
+
+YRU_PASSPORT_BASE_URL = os.getenv('YRU_PASSPORT_BASE_URL', 'https://passport.yru.ac.th').rstrip('/')
+
+YRU_PASSPORT_OAUTH_SCOPE = os.getenv('YRU_PASSPORT_OAUTH_SCOPE', 'openid profile email')
+
+YRU_PASSPORT_REDIRECT_URI = os.getenv('YRU_PASSPORT_REDIRECT_URI', '')
+
 ENABLE_OAUTH_ROLE_MANAGEMENT = os.getenv('ENABLE_OAUTH_ROLE_MANAGEMENT', 'False').lower() == 'true'
 
 ENABLE_OAUTH_GROUP_MANAGEMENT = os.getenv('ENABLE_OAUTH_GROUP_MANAGEMENT', 'False').lower() == 'true'
@@ -2681,6 +2691,32 @@ def load_oauth_providers():
             'sub_claim': 'user_id',
         }
 
+    if YRU_PASSPORT_CLIENT_ID and YRU_PASSPORT_CLIENT_SECRET:
+
+        def yru_passport_oauth_register(oauth: OAuth):
+            client = oauth.register(
+                name='yru_passport',
+                client_id=YRU_PASSPORT_CLIENT_ID,
+                client_secret=YRU_PASSPORT_CLIENT_SECRET,
+                access_token_url=f'{YRU_PASSPORT_BASE_URL}/oauth/token',
+                authorize_url=f'{YRU_PASSPORT_BASE_URL}/oauth/authorize',
+                api_base_url=f'{YRU_PASSPORT_BASE_URL}/apis/v1',
+                userinfo_endpoint=f'{YRU_PASSPORT_BASE_URL}/apis/v1/identity/userinfo',
+                client_kwargs={
+                    'scope': YRU_PASSPORT_OAUTH_SCOPE,
+                    'token_endpoint_auth_method': 'client_secret_post',
+                    **({'timeout': int(OAUTH_TIMEOUT)} if OAUTH_TIMEOUT else {}),
+                },
+                redirect_uri=YRU_PASSPORT_REDIRECT_URI,
+            )
+            return client
+
+        OAUTH_PROVIDERS['yru_passport'] = {
+            'name': 'YRU Passport',
+            'register': yru_passport_oauth_register,
+            'sub_claim': 'id',
+        }
+
     configured_providers = []
     if GOOGLE_CLIENT_ID:
         configured_providers.append('Google')
@@ -2690,6 +2726,8 @@ def load_oauth_providers():
         configured_providers.append('GitHub')
     if FEISHU_CLIENT_ID:
         configured_providers.append('Feishu')
+    if YRU_PASSPORT_CLIENT_ID:
+        configured_providers.append('YRU Passport')
 
     if configured_providers and not OPENID_PROVIDER_URL and not OPENID_END_SESSION_ENDPOINT:
         provider_list = ', '.join(configured_providers)
