@@ -1093,7 +1093,7 @@
 													<button
 														id="send-message-button"
 														class="{content !== '' || files.length !== 0
-															? 'bg-black text-white hover:bg-gray-900 dark:bg-white dark:text-black dark:hover:bg-gray-100 '
+															? 'bg-pink-600 text-white hover:bg-pink-500 dark:bg-pink-500 dark:text-white dark:hover:bg-pink-400 '
 															: 'text-white bg-gray-200 dark:text-gray-900 dark:bg-gray-700 disabled'} transition rounded-full p-1.5 self-center"
 														type="submit"
 														disabled={content === '' && files.length === 0}
